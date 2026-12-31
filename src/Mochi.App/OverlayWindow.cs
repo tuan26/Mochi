@@ -24,8 +24,7 @@ internal sealed class OverlayWindow : Window
         Content = new Border { BorderBrush = Brushes.OrangeRed, BorderThickness = new(4), CornerRadius = new(6) };
 
         _handle = new WindowInteropHelper(this).EnsureHandle();
-        Native.SetWindowLong(_handle, Native.GWL_EXSTYLE, Native.GetWindowLong(_handle, Native.GWL_EXSTYLE)
-            | Native.WS_EX_TRANSPARENT | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE);
+        Native.AddExStyle(_handle, Native.WS_EX_TRANSPARENT | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE);
     }
 
     /// <param name="r">Pixel vật lý, để đúng trên nhiều màn hình khác tỷ lệ.</param>

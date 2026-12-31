@@ -1,8 +1,9 @@
-# Mochi – PoC "Dạy tôi" trên Excel
+# Mochi AI – Phase 0
 
-Mochi đọc trạng thái Excel, khoanh đúng chỗ cần bấm và tự nhận ra khi bạn làm xong từng bước. Người dùng luôn là người bấm; Mochi không sửa file.
+Trợ lý trên Windows cho người Việt chưa quen dùng AI: một nhân vật nổi trên màn hình, dạy Excel từng bước và trò chuyện bằng tiếng Việt. Phạm vi và trạng thái: [docs/phase-0.md](docs/phase-0.md).
 
-**Phạm vi:** 5 bài (tính tổng, lọc, cố định tiêu đề, in đậm tiêu đề, ngắt dòng). Chưa có AI, giọng nói hay nhân vật nổi. Ứng dụng không gửi dữ liệu nào qua mạng.
+- **Dạy Excel:** 5 bài chạy hoàn toàn trên máy. Mochi khoanh chỗ cần bấm; người dùng luôn là người bấm. Mochi không sửa file.
+- **Chat:** câu hỏi không có bài sẵn được gửi tới Mochi Gateway, rồi tới nhà cung cấp AI. Chỉ gửi chữ người dùng gõ và các lượt chat gần nhất.
 
 ## Chạy thử (Windows 10/11, Excel bản desktop)
 
@@ -14,16 +15,46 @@ dotnet run --project src/Mochi.App
 
 Ở mỗi bước, bấm **✓ Chỉ đúng** hoặc **✗ Chỉ sai**. Kết quả lưu tại `%LOCALAPPDATA%\Mochi\ket-qua.csv`. Mốc đạt là đúng 18/20 tình huống.
 
-Nếu Mochi không tìm thấy nút, bấm **Xuất tên nút của Excel**, rồi thêm tên đúng vào `src/Mochi.Core/lessons.json`. Các tên nút trong file này, nhất là tên tiếng Việt, chưa được đối chiếu với Excel thật.
+Nếu Mochi không tìm thấy nút, bấm chuột phải vào nhân vật, chọn **Xuất tên nút của Excel**, rồi thêm tên đúng vào `src/Mochi.Core/lessons.json`. Các tên nút trong file này, nhất là tên tiếng Việt, chưa được đối chiếu với Excel thật.
+
+Bấm nhân vật để mở chat, kéo để di chuyển, chuột phải để đổi nhân vật, đặt tên, thu nhỏ hoặc ẩn.
+
+## Chạy AI Gateway
+
+Cần Python 3.13 và API key của ít nhất một nhà cung cấp. Trong thư mục `backend`:
+
+```bash
+pip install -r requirements.txt
+```
+
+Đặt các biến môi trường:
+
+| Biến | Ý nghĩa | Mặc định |
+|---|---|---|
+| `DEEPSEEK_API_KEY`, `OPENAI_API_KEY` | Model thiếu key sẽ bị bỏ qua | – |
+| `MOCHI_TOKENS` | Mã truy cập từng người, dạng `an=<mã>,binh=<mã>`, mỗi mã từ 24 ký tự | bắt buộc |
+| `MOCHI_USER_VND` | Trần chi phí AI mỗi người mỗi tháng | 8000 |
+| `MOCHI_TOTAL_VND` | Trần chi phí AI toàn hệ thống mỗi tháng | 200000 |
+| `MOCHI_VND_PER_USD` | Tỷ giá dùng để tính chi phí | 27000 |
+| `MOCHI_DB` | File ghi chi phí | `mochi.db` |
+
+```bash
+python -m uvicorn --factory mochi_gateway.app:from_env --port 8000
+```
+
+Trong Mochi, bấm chuột phải vào nhân vật, chọn **Kết nối AI…**, nhập `http://localhost:8000` và mã truy cập. Nếu Gateway ở máy khác thì bắt buộc dùng HTTPS.
+
+Model và giá nằm trong `backend/models.json`. **Hãy đối chiếu tên và giá với trang chính thức trước khi dùng thật**, vì hạn mức được tính từ giá này.
 
 ## Nguyên tắc chi phí
 
 1. Câu hỏi khớp bài có sẵn được xử lý trên máy: 0đ tiền AI.
-2. Chỉ câu hỏi lạ mới gọi AI (tuần 2), gửi text thay vì ảnh màn hình.
+2. Chỉ câu hỏi lạ mới gọi AI, gửi chữ thay vì ảnh màn hình. Gateway giữ trước chi phí tối đa của mỗi câu, nên không vượt hạn mức.
 3. Câu lạ được hỏi nhiều sẽ thành bài có sẵn, nên lần sau lại là 0đ.
 
 ## Cấu trúc
 
-- `src/Mochi.Core`: bài học, tìm bài, theo dõi bước. Chạy và test được trên mọi hệ điều hành.
-- `src/Mochi.App`: giao diện WPF, đọc Excel qua COM, tìm nút qua UI Automation, khung highlight.
+- `backend`: AI Gateway (FastAPI).
+- `src/Mochi.Core`: bài học, tìm bài, theo dõi bước, gọi Gateway. Chạy và test được trên mọi hệ điều hành.
+- `src/Mochi.App`: nhân vật nổi, khung chat, đọc Excel qua COM, tìm nút qua UI Automation, khung highlight.
 - `tests/Mochi.Core.Tests`: test cho phần lõi.

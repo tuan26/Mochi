@@ -1,0 +1,13 @@
+{
+  "_note": "Gọi theo thứ tự: model đầu là chính, các model sau là dự phòng. Tên và giá (USD / 1 triệu token) lấy từ trang tổng hợp ngày 2026-12-31, CHƯA đối chiếu trang chính thức của nhà cung cấp. DeepSeek dùng giá giờ cao điểm.",
+  "models": [
+    {
+      "name": "deepseek-flash", "base_url": "https://api.deepseek.com", "key_env": "DEEPSEEK_API_KEY",
+      "usd_in": 0.30, "usd_out": 1.20, "max_tokens_param": "max_tokens"
+    },
+    {
+      "name": "gpt-5.4-nano", "base_url": "https://api.openai.com/v1", "key_env": "OPENAI_API_KEY",
+      "usd_in": 0.20, "usd_out": 1.25, "max_tokens_param": "max_completion_tokens"
+    }
+  ]
+}

@@ -12,39 +12,42 @@ public partial class MainWindow : Window
 {
     private sealed record Snapshot(ExcelState State, Rect? Rect, string Target, string Note, long Ms);
 
-    private static readonly string DataFolder =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Mochi");
-
     private readonly IReadOnlyList<Lesson> _lessons = LessonLibrary.Load();
     private readonly OverlayWindow _overlay = new();
     private CancellationTokenSource? _running;
     private LessonSession? _session;
     private Snapshot? _last;
 
-    public MainWindow()
+    public MainWindow(AppSettings settings)
     {
+        _settings = settings;
         InitializeComponent();
         foreach (var lesson in _lessons)
         {
-            var button = new Button { Content = lesson.Title, Padding = new(10, 5, 10, 5), Margin = new(0, 0, 6, 6), FontSize = 15 };
+            var button = new Button { Content = lesson.Title, Padding = new(9, 4, 9, 4), Margin = new(0, 0, 6, 6), FontSize = 14 };
             button.Click += (_, _) => Start(lesson);
             LessonButtons.Children.Add(button);
         }
-        Say("Chào bạn!", "Mở file Excel, rồi chọn một bài hoặc gõ câu hỏi.", "Mochi chỉ xem và chỉ chỗ, không tự sửa file của bạn.");
-        Loaded += (_, _) =>
-        {
-            var area = SystemParameters.WorkArea;
-            Left = area.Right - ActualWidth - 24;
-            Top = Math.Max(area.Top, area.Bottom - ActualHeight - 24);
-        };
-        Closed += (_, _) => _running?.Cancel();
+        ResetChat();
+        // Đóng khung chat chỉ là ẩn đi; nhân vật vẫn ở trên màn hình.
+        Closing += (_, e) => { e.Cancel = true; Stop(); _answering?.Cancel(); Hide(); };
     }
 
-    private void OnAsk(object sender, RoutedEventArgs e)
+    internal void ApplyLook()
     {
-        if (LessonMatcher.Find(Question.Text, _lessons) is { } lesson) { Start(lesson); return; }
-        Stop();
-        Say("Mochi chưa có bài này", "Bạn thử chọn một bài có sẵn ở trên nhé.", "Bản thử nghiệm này chưa kết nối AI.");
+        Title = NameText.Text = _settings.Name;
+        Face.Source = Character.ById(_settings.Character).ToImage();
+    }
+
+    internal void ShowBeside(Rect companion)
+    {
+        var area = SystemParameters.WorkArea;
+        var left = companion.Left - Width - 8;
+        Left = left >= SystemParameters.VirtualScreenLeft ? left : companion.Right + 8;
+        Top = Math.Clamp(companion.Bottom - Height, area.Top, Math.Max(area.Top, area.Bottom - Height));
+        Show();
+        Activate();
+        Question.Focus();
     }
 
     private async void Start(Lesson lesson)
@@ -53,6 +56,7 @@ public partial class MainWindow : Window
         var cancel = _running = new CancellationTokenSource();
         var session = _session = new LessonSession(lesson);
         SessionButtons.Visibility = Visibility.Visible;
+        LessonCard.Visibility = Visibility.Visible;
         Say(lesson.Title, "Mochi đang xem Excel…", "");
         try
         {
@@ -157,10 +161,10 @@ public partial class MainWindow : Window
         GC.Collect();
     }
 
-    private void OnStop(object sender, RoutedEventArgs e)
+    private void OnStopLesson(object sender, RoutedEventArgs e)
     {
         Stop();
-        Say("Đã dừng", "Bạn có thể chọn bài khác bất cứ lúc nào.", "");
+        LessonCard.Visibility = Visibility.Collapsed;
     }
 
     private void OnRight(object sender, RoutedEventArgs e) => Record("dung");
@@ -172,27 +176,27 @@ public partial class MainWindow : Window
         if (_session is not { } session || _last is not { } last) return;
         try
         {
-            Directory.CreateDirectory(DataFolder);
-            var file = Path.Combine(DataFolder, "ket-qua.csv");
+            Directory.CreateDirectory(AppSettings.Folder);
+            var file = Path.Combine(AppSettings.Folder, "ket-qua.csv");
             if (!File.Exists(file)) File.WriteAllText(file, "thoi_gian,bai,buoc,muc_tieu,tim_thay,ms,danh_gia\n", new UTF8Encoding(true));
             File.AppendAllText(file, $"{DateTime.Now:s},{session.Lesson.Id},{session.Index + 1},\"{last.Target.Replace("\"", "\"\"")}\",{last.Rect is not null},{last.Ms},{verdict}\n");
-            MessageBox.Show(this, $"Đã ghi \"{verdict}\" vào:\n{file}", "Mochi");
+            MessageBox.Show($"Đã ghi \"{verdict}\" vào:\n{file}", "Mochi");
         }
-        catch (IOException ex) { MessageBox.Show(this, "Chưa ghi được. Hãy đóng file ket-qua.csv nếu đang mở.\n" + ex.Message, "Mochi"); }
+        catch (IOException ex) { MessageBox.Show("Chưa ghi được. Hãy đóng file ket-qua.csv nếu đang mở.\n" + ex.Message, "Mochi"); }
     }
 
-    private async void OnDump(object sender, RoutedEventArgs e)
+    internal async void DumpControls()
     {
-        if (ExcelProcessId() is not { } pid) { MessageBox.Show(this, "Hãy mở Excel trước.", "Mochi"); return; }
+        if (ExcelProcessId() is not { } pid) { MessageBox.Show("Hãy mở Excel trước.", "Mochi"); return; }
         try
         {
             var text = await Task.Run(() => RibbonLocator.Dump(pid));
-            Directory.CreateDirectory(DataFolder);
-            var file = Path.Combine(DataFolder, "ten-nut-excel.tsv");
+            Directory.CreateDirectory(AppSettings.Folder);
+            var file = Path.Combine(AppSettings.Folder, "ten-nut-excel.tsv");
             await File.WriteAllTextAsync(file, text, new UTF8Encoding(true));
-            MessageBox.Show(this, $"Đã lưu tại:\n{file}\n\nFile có thể chứa tên trang tính. Hãy xem lại trước khi gửi cho người khác.", "Mochi");
+            MessageBox.Show($"Đã lưu tại:\n{file}\n\nFile có thể chứa tên trang tính. Hãy xem lại trước khi gửi cho người khác.", "Mochi");
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Mochi"); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Mochi"); }
     }
 
     private void Say(string heading, string instruction, string status) =>

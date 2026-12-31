@@ -15,8 +15,11 @@ internal static class Native
     [DllImport("user32.dll")] public static extern int GetWindowLong(nint hwnd, int index);
     [DllImport("user32.dll")] public static extern int SetWindowLong(nint hwnd, int index, int value);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
+    [DllImport("user32.dll")] public static extern bool DestroyIcon(nint icon);
     [DllImport("ole32.dll", CharSet = CharSet.Unicode)] private static extern int CLSIDFromProgID(string progId, out Guid clsid);
     [DllImport("oleaut32.dll")] private static extern int GetActiveObject(in Guid clsid, nint reserved, [MarshalAs(UnmanagedType.IUnknown)] out object? obj);
+
+    public static void AddExStyle(nint hwnd, int style) => SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) | style);
 
     /// <summary>.NET hiện đại không còn Marshal.GetActiveObject nên gọi thẳng Windows.</summary>
     public static object? GetRunningExcel() =>

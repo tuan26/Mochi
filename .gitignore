@@ -3,3 +3,8 @@ obj/
 .vs/
 *.user
 publish/
+__pycache__/
+.pytest_cache/
+.venv/
+*.db
+.env

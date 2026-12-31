@@ -1,30 +1,44 @@
 <Window x:Class="Mochi.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Mochi – Dạy tôi Excel (PoC)" Width="400" SizeToContent="Height"
-        ResizeMode="CanMinimize" Topmost="True" FontSize="17" Background="#FFFBF5">
-  <StackPanel Margin="16">
-    <TextBlock Text="🐱 Bạn muốn làm gì trong Excel?" FontSize="20" FontWeight="SemiBold" />
-    <DockPanel Margin="0,10,0,0">
-      <Button x:Name="AskButton" DockPanel.Dock="Right" Content="Hỏi" Padding="14,6" Margin="8,0,0,0" IsDefault="True" Click="OnAsk" />
-      <TextBox x:Name="Question" Padding="6" AutomationProperties.Name="Câu hỏi" />
+        Width="430" Height="640" MinWidth="360" MinHeight="420"
+        WindowStartupLocation="Manual" ShowInTaskbar="False" Topmost="True" FontSize="17" Background="#FFFBF5">
+  <DockPanel Margin="14">
+    <DockPanel DockPanel.Dock="Top">
+      <Button DockPanel.Dock="Right" Content="Hội thoại mới" FontSize="14" Padding="10,4" VerticalAlignment="Center" Click="OnNewChat" />
+      <Image x:Name="Face" Width="36" Height="36" />
+      <TextBlock x:Name="NameText" FontSize="20" FontWeight="SemiBold" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </DockPanel>
-    <WrapPanel x:Name="LessonButtons" Margin="0,10,0,0" />
 
-    <Border Background="White" BorderBrush="#F0C48A" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,8,0,0">
-      <StackPanel>
-        <TextBlock x:Name="Heading" FontWeight="SemiBold" Foreground="#A04A00" TextWrapping="Wrap" />
-        <TextBlock x:Name="Instruction" FontSize="20" TextWrapping="Wrap" Margin="0,4,0,0" />
-        <TextBlock x:Name="Status" FontSize="14" Foreground="#666" TextWrapping="Wrap" Margin="0,8,0,0" />
-      </StackPanel>
-    </Border>
-
-    <StackPanel x:Name="SessionButtons" Orientation="Horizontal" Margin="0,10,0,0" Visibility="Collapsed">
-      <Button Content="Dừng" Padding="14,6" Click="OnStop" />
-      <Button Content="✓ Chỉ đúng" Padding="10,6" Margin="8,0,0,0" Click="OnRight" />
-      <Button Content="✗ Chỉ sai" Padding="10,6" Margin="8,0,0,0" Click="OnWrong" />
+    <StackPanel DockPanel.Dock="Bottom">
+      <Border x:Name="LessonCard" Background="White" BorderBrush="#F0C48A" BorderThickness="1" CornerRadius="8" Padding="12"
+              Margin="0,8,0,0" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock x:Name="Heading" FontWeight="SemiBold" Foreground="#A04A00" TextWrapping="Wrap" />
+          <TextBlock x:Name="Instruction" FontSize="20" TextWrapping="Wrap" Margin="0,4,0,0" />
+          <TextBlock x:Name="Status" FontSize="14" Foreground="#595959" TextWrapping="Wrap" Margin="0,6,0,0" />
+          <StackPanel x:Name="SessionButtons" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button Content="Dừng bài" Padding="12,6" Click="OnStopLesson" />
+            <Button Content="✓ Chỉ đúng" Padding="10,6" Margin="8,0,0,0" Click="OnRight" />
+            <Button Content="✗ Chỉ sai" Padding="10,6" Margin="8,0,0,0" Click="OnWrong" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="Bài học Excel miễn phí:" FontSize="14" Foreground="#595959" Margin="0,8,0,4" />
+      <WrapPanel x:Name="LessonButtons" />
+      <DockPanel Margin="0,4,0,0">
+        <Grid DockPanel.Dock="Right" Margin="8,0,0,0">
+          <Button x:Name="SendButton" Content="Gửi" Padding="16,6" IsDefault="True" Click="OnSend" />
+          <Button x:Name="StopButton" Content="Dừng" Padding="12,6" Visibility="Collapsed" Click="OnStopAnswer" />
+        </Grid>
+        <TextBox x:Name="Question" Padding="6" MaxLength="8000" MaxHeight="120" TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Câu hỏi" />
+      </DockPanel>
+      <TextBlock x:Name="Quota" FontSize="13" Foreground="#595959" Margin="0,6,0,0" TextWrapping="Wrap" />
     </StackPanel>
-    <Button Content="Xuất tên nút của Excel (dành cho nhà phát triển)" FontSize="12" Padding="6,3" Margin="0,12,0,0"
-            HorizontalAlignment="Left" Click="OnDump" />
-  </StackPanel>
+
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+      <StackPanel x:Name="Messages" />
+    </ScrollViewer>
+  </DockPanel>
 </Window>
