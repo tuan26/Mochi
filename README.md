@@ -18,7 +18,9 @@ Khi học bài, ở mỗi bước bấm **✓ Chỉ đúng** hoặc **✗ Chỉ 
 
 Nếu Mochi không tìm thấy nút, bấm chuột phải vào nhân vật, chọn **Xuất tên nút của Excel**, rồi thêm tên đúng vào `src/Mochi.Core/lessons.json`. Các tên nút trong file này, nhất là tên tiếng Việt, chưa được đối chiếu với Excel thật.
 
-Bấm nhân vật để mở chat, kéo để di chuyển, chuột phải để đổi nhân vật, đặt tên, thu nhỏ hoặc ẩn.
+Chưa có file để thử thì bấm **Mở file Excel luyện tập**; mỗi lần là một bản mới với dữ liệu bịa.
+
+Bấm nhân vật hoặc nhấn Ctrl+Alt+M để mở chat, kéo để di chuyển, chuột phải để đổi nhân vật, đặt tên, thu nhỏ hoặc ẩn.
 
 ## Chạy AI Gateway
 

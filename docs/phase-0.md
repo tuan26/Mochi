@@ -6,6 +6,8 @@ Rút gọn từ PRD v0.1. Mã yêu cầu theo PRD.
 |---|---|---|
 | Dạy từng bước trên Excel | EDU-04, 05, 06, SCR-08 | Đã có code, **chưa thử với Excel thật** |
 | Nhân vật nổi | DES-01 đến DES-07 | Đã có code |
+| Phím tắt Ctrl+Alt+M, mở cùng Windows | DES-08, 09 | Đã có code |
+| Giải thích lý do từng bước, cảnh báo dữ liệu nhạy cảm | EDU-07, 13 | Đã có code |
 | Chat tiếng Việt | CHT-01, 02, 03, 06, 07, 08 | Đã có code, chưa thử với model thật |
 | AI Gateway | MDL-01, 02, 05 đến 09, SEC-07, SEC-10 | Đã có code, chưa thử với model thật |
 | Đọc và sửa Excel | OFF-06, 08, 09, FIL-09, SEC-05 | Đã có code, **chưa thử với Excel thật** |
@@ -21,7 +23,7 @@ Rút gọn từ PRD v0.1. Mã yêu cầu theo PRD.
 
 ## Cách thử sửa Excel
 
-Dùng một file **bản sao**. Bật **Làm giúp tôi**, thử từng việc và ghi đúng/sai:
+Bấm **Mở file Excel luyện tập**, hoặc dùng một file **bản sao**. Bật **Làm giúp tôi**, thử từng việc và ghi đúng/sai:
 
 1. Tính tổng, trung bình, số lớn nhất, số nhỏ nhất: gọi tên cột, rồi thử lại bằng cách bấm vào cột.
 2. Cột có ô trống ở giữa; cột đã có tổng; trang có nhiều cột số mà không nói rõ cột nào.
@@ -31,6 +33,10 @@ Dùng một file **bản sao**. Bật **Làm giúp tôi**, thử từng việc v
 6. Trang đang khóa, ô gộp, ô định dạng Text (Mochi phải từ chối hoặc trả lại như cũ).
 7. Đang nhập dở một ô thì gửi yêu cầu (Mochi phải báo Excel đang bận).
 8. Mở bản sao lưu và so với file trước khi sửa. Đóng file gốc không lưu: file phải y nguyên.
+
+## Cách chấm AI
+
+Khi có API key, chạy Gateway rồi chạy `python evals/excel_plan.py` trong thư mục `backend` (cần `MOCHI_URL`, `MOCHI_TOKEN`). Bộ chấm gửi 20 yêu cầu, in số đạt và chi phí trung bình. Chạy riêng từng model bằng cách chỉ đặt key của model đó.
 
 ## Lựa chọn tạm cho Phase 0
 
