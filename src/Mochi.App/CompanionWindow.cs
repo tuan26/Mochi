@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Microsoft.Win32;
 using Forms = System.Windows.Forms;
 
 namespace Mochi.App;
@@ -18,6 +19,7 @@ internal sealed class CompanionWindow : Window
     private readonly Image _image = new();
     private readonly Forms.NotifyIcon _tray = new();
     private nint _icon;
+    private bool _hotkey;
 
     public CompanionWindow(AppSettings settings, MainWindow chat)
     {
@@ -34,8 +36,17 @@ internal sealed class CompanionWindow : Window
         BuildMenu();
 
         MouseLeftButtonDown += OnPress;
-        SourceInitialized += (_, _) => Native.AddExStyle(new WindowInteropHelper(this).Handle, Native.WS_EX_TOOLWINDOW);
-        Closed += (_, _) => { _tray.Dispose(); if (_icon != 0) Native.DestroyIcon(_icon); };
+        SourceInitialized += (_, _) =>
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            Native.AddExStyle(handle, Native.WS_EX_TOOLWINDOW);
+            // Có thể thất bại nếu ứng dụng khác đã dùng phím này; khi đó menu không ghi phím tắt.
+            _hotkey = Native.RegisterHotKey(handle, 1, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, 'M');
+            HwndSource.FromHwnd(handle)!.AddHook(OnMessage);
+        };
+        // Rút màn hình phụ hay đổi độ phân giải có thể làm nhân vật nằm ngoài vùng nhìn thấy.
+        SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+        Closed += (_, _) => { SystemEvents.DisplaySettingsChanged -= OnDisplayChanged; _tray.Dispose(); if (_icon != 0) Native.DestroyIcon(_icon); };
 
         Resize();
         var area = SystemParameters.WorkArea;
@@ -57,6 +68,17 @@ internal sealed class CompanionWindow : Window
         _chat.ShowBeside(new Rect(Left, Top, Width, Height));
     }
 
+    private nint OnMessage(nint window, int message, nint id, nint data, ref bool handled)
+    {
+        if (message != Native.WM_HOTKEY) return 0;
+        handled = true;
+        if (!IsVisible) Show();
+        ToggleChat();
+        return 0;
+    }
+
+    private void OnDisplayChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(KeepOnScreen);
+
     private void OnPress(object sender, MouseButtonEventArgs e)
     {
         var (x, y) = (Left, Top);
@@ -71,7 +93,7 @@ internal sealed class CompanionWindow : Window
     {
         var menu = ContextMenu!;
         menu.Items.Clear();
-        Add(menu.Items, _chat.IsVisible ? "Đóng khung chat" : "Mở khung chat", ToggleChat);
+        Add(menu.Items, (_chat.IsVisible ? "Đóng khung chat" : "Mở khung chat") + (_hotkey ? "  (Ctrl+Alt+M)" : ""), ToggleChat);
 
         var characters = new MenuItem { Header = "Chọn nhân vật" };
         foreach (var c in Character.All)
@@ -86,6 +108,7 @@ internal sealed class CompanionWindow : Window
         Add(menu.Items, _settings.Small ? "Phóng to" : "Thu nhỏ", () => { _settings.Small = !_settings.Small; Resize(); KeepOnScreen(); Changed(); });
         Add(menu.Items, "Ẩn (mở lại ở góc phải dưới)", () => { _chat.Hide(); Hide(); });
         menu.Items.Add(new Separator());
+        Add(menu.Items, "Mở cùng Windows", AutoStart.Toggle).IsChecked = AutoStart.Enabled;
         Add(menu.Items, "Kết nối AI…", () => _chat.Connect());
         Add(menu.Items, "Xuất tên nút của Excel (cho nhà phát triển)", _chat.DumpControls);
         menu.Items.Add(new Separator());

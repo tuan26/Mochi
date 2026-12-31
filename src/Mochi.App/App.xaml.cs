@@ -17,6 +17,7 @@ public partial class App : Application
             return;
         }
 
+        AutoStart.Refresh();
         var settings = AppSettings.Load(out var firstRun);
         var chat = new MainWindow(settings);
         var companion = new CompanionWindow(settings, chat);

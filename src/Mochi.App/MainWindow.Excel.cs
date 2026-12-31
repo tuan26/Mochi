@@ -47,7 +47,9 @@ public partial class MainWindow
             return (null, "Việc này cần kết nối AI. Khi chưa có AI, Mochi vẫn tính được tổng, trung bình, số lớn nhất và nhỏ nhất của một cột.");
 
         var extract = grid.Describe();
-        if (!Dialogs.Confirm("Gửi dữ liệu cho AI?",
+        var risky = SensitiveData.Find(extract);
+        var warning = risky.Count == 0 ? "" : $"CHÚ Ý: phần này có vẻ chứa {string.Join(", ", risky)}.\n\n";
+        if (!Dialogs.Confirm("Gửi dữ liệu cho AI?", warning +
             "Để làm việc này, Mochi cần gửi phần trích dưới đây tới nhà cung cấp AI ở nước ngoài. Nếu có thông tin riêng tư, bạn hãy chọn Không gửi.",
             extract, "Gửi phần này", "Không gửi")) return (null, "Mochi chưa gửi gì và chưa sửa gì.");
         return await new ChatClient(Http, gateway, _settings.Token).PlanExcel(request, extract, cancel);

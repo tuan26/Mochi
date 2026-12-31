@@ -121,7 +121,7 @@ public partial class MainWindow : Window
                 => "Excel đang nhập dở hoặc đang mở hộp thoại. Nhấn Enter hoặc Esc để tiếp tục.",
             _ => s.Note,
         };
-        Say($"{session.Lesson.Title} – bước {session.Index + 1}/{session.Lesson.Steps.Count}", session.Current!.Text, note);
+        Say($"{session.Lesson.Title} – bước {session.Index + 1}/{session.Lesson.Steps.Count}", session.Current!.Text, note, "Vì sao? " + session.Current.Why);
         _overlay.Point(ExcelOrMochiInFront() ? s.Rect : null);
     }
 
@@ -200,6 +200,24 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message, "Mochi"); }
     }
 
-    private void Say(string heading, string instruction, string status) =>
-        (Heading.Text, Instruction.Text, Status.Text) = (heading, instruction, status);
+    /// <summary>Mỗi lần mở là một bản mới, nên người dùng cứ thoải mái làm sai.</summary>
+    private void OnPractice(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var folder = Path.Combine(AppSettings.Folder, "luyen-tap");
+            Directory.CreateDirectory(folder);
+            var file = Path.Combine(folder, $"Luyện tập {DateTime.Now:yyyyMMdd-HHmmss}.xlsx");
+            using (var source = typeof(MainWindow).Assembly.GetManifestResourceStream("luyen-tap.xlsx")!)
+            using (var target = File.Create(file)) source.CopyTo(target);
+            using var _ = Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            AddBubble("Mochi chưa mở được file luyện tập. Bạn kiểm tra máy đã cài Excel chưa nhé.", mine: false);
+        }
+    }
+
+    private void Say(string heading, string instruction, string status, string why = "") =>
+        (Heading.Text, Instruction.Text, Status.Text, Why.Text) = (heading, instruction, status, why);
 }

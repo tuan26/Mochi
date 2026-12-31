@@ -31,6 +31,9 @@ public partial class MainWindow
         }
         if (!IsConnected(out var gateway) && (!Connect() || !IsConnected(out gateway))) return;
 
+        if (SensitiveData.Find(text) is { Count: > 0 } risky && !Dialogs.Confirm("Có thông tin riêng tư",
+            $"Câu hỏi này có vẻ chứa {string.Join(", ", risky)}. Bạn nên xóa phần đó trước khi gửi cho AI.", text, "Vẫn gửi", "Để tôi sửa")) return;
+
         Question.Clear();
         AddBubble(text, mine: true);
         _history.Add(new("user", text));

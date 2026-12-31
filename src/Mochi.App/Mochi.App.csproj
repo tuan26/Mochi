@@ -16,5 +16,6 @@
     <Using Remove="System.Drawing" />
     <Using Include="System.Net.Http" />
   </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Assets/luyen-tap.xlsx" LogicalName="luyen-tap.xlsx" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Mochi.Core/Mochi.Core.csproj" /></ItemGroup>
 </Project>

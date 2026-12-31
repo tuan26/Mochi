@@ -4,15 +4,15 @@
     "title": "Tính tổng một cột",
     "phrases": ["tính tổng", "cộng tổng", "cộng cột", "tổng tiền", "tổng cột", "cộng các số", "autosum", "hàm sum"],
     "steps": [
-      { "text": "Bấm vào ô trống ngay dưới cột số cần cộng.", "cell": "SumCell", "done": "ReadyToSum" },
+      { "text": "Bấm vào ô trống ngay dưới cột số cần cộng.", "why": "Kết quả sẽ hiện ở ô bạn đang chọn.", "cell": "SumCell", "done": "ReadyToSum" },
       {
-        "text": "Bấm nút tính tổng (hình chữ Σ).", "done": "SumStarted",
+        "text": "Bấm nút tính tổng (hình chữ Σ).", "why": "Excel tự nhận ra các số phía trên và viết công thức thay bạn.", "done": "SumStarted",
         "controls": [
           { "names": ["AutoSum", "Sum", "Tự động tính tổng", "Tính tổng", "Tổng"] },
           { "names": ["Home", "Trang đầu", "Trang chủ"], "hint": "Trước hết, mở thẻ này để thấy nút Σ." }
         ]
       },
-      { "text": "Excel đã tự chọn các số. Nhấn phím Enter để nhận kết quả.", "done": "SumEntered" }
+      { "text": "Excel đã tự chọn các số. Nhấn phím Enter để nhận kết quả.", "why": "Sau này sửa số trong cột, tổng sẽ tự cập nhật.", "done": "SumEntered" }
     ]
   },
   {
@@ -20,9 +20,9 @@
     "title": "Lọc dữ liệu",
     "phrases": ["lọc dữ liệu", "bộ lọc", "lọc danh sách", "lọc theo", "tạo lọc", "filter"],
     "steps": [
-      { "text": "Bấm vào một ô bất kỳ trong bảng dữ liệu.", "cell": "FirstDataCell", "done": "InsideData" },
+      { "text": "Bấm vào một ô bất kỳ trong bảng dữ liệu.", "why": "Nhờ vậy Excel biết bạn muốn lọc bảng nào.", "cell": "FirstDataCell", "done": "InsideData" },
       {
-        "text": "Bấm nút Lọc (Filter, hình cái phễu).", "done": "FilterOn",
+        "text": "Bấm nút Lọc (Filter, hình cái phễu).", "why": "Mỗi tiêu đề sẽ có mũi tên để chọn dòng muốn xem. Các dòng khác chỉ bị ẩn, không mất.", "done": "FilterOn",
         "controls": [
           { "names": ["Filter", "Lọc", "Bộ lọc"] },
           { "names": ["Data", "Dữ liệu"], "hint": "Trước hết, mở thẻ này để thấy nút Lọc." }
@@ -36,7 +36,7 @@
     "phrases": ["cố định dòng", "cố định tiêu đề", "giữ tiêu đề", "giữ dòng", "đóng băng", "tiêu đề khi cuộn", "freeze"],
     "steps": [
       {
-        "text": "Bấm Cố định hàng trên cùng (Freeze Top Row).", "done": "PanesFrozen",
+        "text": "Bấm Cố định hàng trên cùng (Freeze Top Row).", "why": "Khi cuộn xuống, bạn vẫn thấy tên cột nên không đọc nhầm.", "done": "PanesFrozen",
         "controls": [
           { "names": ["Freeze Top Row", "Cố định Hàng Trên cùng", "Cố định Dòng Trên cùng"] },
           { "names": ["Freeze Panes", "Cố định Ngăn", "Cố định Panel"], "hint": "Bấm nút này để mở menu cố định." },
@@ -50,9 +50,9 @@
     "title": "In đậm dòng tiêu đề",
     "phrases": ["in đậm", "chữ đậm", "tô đậm", "bôi đậm", "bold"],
     "steps": [
-      { "text": "Chọn các ô tiêu đề ở dòng 1: bấm ô đầu tiên, giữ chuột và kéo tới ô cuối.", "cell": "HeaderRow", "done": "HeaderSelected" },
+      { "text": "Chọn các ô tiêu đề ở dòng 1: bấm ô đầu tiên, giữ chuột và kéo tới ô cuối.", "why": "Excel chỉ thay đổi những ô đang được chọn.", "cell": "HeaderRow", "done": "HeaderSelected" },
       {
-        "text": "Bấm nút chữ đậm (B).", "done": "HeaderBold",
+        "text": "Bấm nút chữ đậm (B).", "why": "Tiêu đề đậm giúp phân biệt tên cột với dữ liệu.", "done": "HeaderBold",
         "controls": [
           { "names": ["Bold", "Đậm", "In đậm"] },
           { "names": ["Home", "Trang đầu", "Trang chủ"], "hint": "Trước hết, mở thẻ này để thấy nút B." }
@@ -65,9 +65,9 @@
     "title": "Hiện hết chữ bị che trong ô",
     "phrases": ["chữ bị che", "chữ bị mất", "không hiện hết chữ", "xuống dòng trong ô", "ngắt dòng", "chữ tràn", "wrap text"],
     "steps": [
-      { "text": "Bấm vào ô có chữ bị che.", "cell": "FirstDataCell", "done": "InsideData" },
+      { "text": "Bấm vào ô có chữ bị che.", "why": "Chữ không mất, chỉ là ô không đủ rộng để hiện hết.", "cell": "FirstDataCell", "done": "InsideData" },
       {
-        "text": "Bấm nút Ngắt dòng (Wrap Text).", "done": "TextWrapped",
+        "text": "Bấm nút Ngắt dòng (Wrap Text).", "why": "Chữ sẽ tự xuống dòng trong ô, không cần kéo rộng cột.", "done": "TextWrapped",
         "controls": [
           { "names": ["Wrap Text", "Ngắt dòng", "Ngắt văn bản"] },
           { "names": ["Home", "Trang đầu", "Trang chủ"], "hint": "Trước hết, mở thẻ này để thấy nút Ngắt dòng." }

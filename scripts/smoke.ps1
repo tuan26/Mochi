@@ -48,6 +48,13 @@ try {
       Where-Object { $_.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -like '*mở file Excel*' }
   } 'open-Excel message'
   Start-Sleep 1; Shot '3-help'
+
+  # Phím tắt: đang mở thì ẩn khung chat, bấm lần nữa thì hiện lại.
+  [Windows.Forms.SendKeys]::SendWait('^%m')
+  $null = Wait-For { $A::RootElement.FindAll('Children', (By $A::ProcessIdProperty $p.Id)).Count -eq 1 } 'chat hidden by hotkey'
+  [Windows.Forms.SendKeys]::SendWait('^%m')
+  $null = Wait-For { $A::RootElement.FindAll('Children', (By $A::ProcessIdProperty $p.Id)).Count -ge 2 } 'chat shown by hotkey'
+  "Hotkey works"
   $p.Refresh()
   "Working set: $([int]($p.WorkingSet64/1MB)) MB; private: $([int]($p.PrivateMemorySize64/1MB)) MB"
 } finally { if (-not $p.HasExited) { Stop-Process -Id $p.Id } }

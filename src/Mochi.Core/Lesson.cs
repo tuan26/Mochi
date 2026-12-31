@@ -19,6 +19,8 @@ public sealed record ControlTarget(IReadOnlyList<string> Names, string? Hint = n
 public sealed record Step
 {
     public required string Text { get; init; }
+    /// <summary>Lý do làm bước này, để người dùng hiểu chứ không chỉ bấm theo.</summary>
+    public required string Why { get; init; }
     public required StepCheck Done { get; init; }
     public CellTarget? Cell { get; init; }
     /// <summary>Xếp từ cụ thể nhất: mục trong menu trước, rồi nút mở menu, cuối cùng là thẻ ribbon.</summary>
