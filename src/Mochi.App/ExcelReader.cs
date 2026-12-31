@@ -119,7 +119,7 @@ internal static class ExcelReader
     }
 
     /// <summary>Tọa độ pixel của phần đang nhìn thấy; null nếu phải cuộn mới thấy.</summary>
-    private static Rect? ScreenRect(dynamic app, dynamic range)
+    internal static Rect? ScreenRect(dynamic app, dynamic range)
     {
         dynamic panes = app.ActiveWindow.Panes;
         for (int i = 1, n = panes.Count; i <= n; i++)

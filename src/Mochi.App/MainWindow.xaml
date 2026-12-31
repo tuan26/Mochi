@@ -10,7 +10,32 @@
       <TextBlock x:Name="NameText" FontSize="20" FontWeight="SemiBold" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </DockPanel>
 
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,10,0,0">
+      <RadioButton x:Name="TeachMode" Content="Dạy tôi" IsChecked="True" VerticalContentAlignment="Center" Checked="OnModeChanged" />
+      <RadioButton x:Name="HelpMode" Content="Làm giúp tôi (Excel)" Margin="20,0,0,0" VerticalContentAlignment="Center" Checked="OnModeChanged" />
+    </StackPanel>
+
     <StackPanel DockPanel.Dock="Bottom">
+      <Border x:Name="HelpCard" Background="White" BorderBrush="#F0C48A" BorderThickness="1" CornerRadius="8" Padding="12"
+              Margin="0,8,0,0" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock x:Name="HelpHeading" FontWeight="SemiBold" Foreground="#A04A00" TextWrapping="Wrap" />
+          <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+            <TextBlock x:Name="HelpDetail" TextWrapping="Wrap" />
+          </ScrollViewer>
+          <TextBlock x:Name="HelpWarning" FontWeight="SemiBold" Foreground="#B3261E" TextWrapping="Wrap" Margin="0,6,0,0" />
+          <TextBlock x:Name="HelpNote" FontSize="14" Foreground="#595959" TextWrapping="Wrap" Margin="0,6,0,0" />
+          <WrapPanel x:Name="HelpAsk" Margin="0,10,0,0">
+            <Button Content="Đồng ý, sửa giúp tôi" Padding="12,6" Click="OnHelpYes" />
+            <Button Content="Không" Padding="12,6" Margin="8,0,0,0" Click="OnHelpNo" />
+          </WrapPanel>
+          <WrapPanel x:Name="HelpDone" Margin="0,10,0,0">
+            <Button Content="Hoàn tác" Padding="12,6" Click="OnHelpUndo" />
+            <Button Content="Mở bản sao lưu" Padding="12,6" Margin="8,0,0,0" Click="OnOpenBackups" />
+            <Button Content="Đóng" Padding="12,6" Margin="8,0,0,0" Click="OnHelpClose" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
       <Border x:Name="LessonCard" Background="White" BorderBrush="#F0C48A" BorderThickness="1" CornerRadius="8" Padding="12"
               Margin="0,8,0,0" Visibility="Collapsed">
         <StackPanel>
@@ -24,7 +49,9 @@
           </StackPanel>
         </StackPanel>
       </Border>
-      <TextBlock Text="Bài học Excel miễn phí:" FontSize="14" Foreground="#595959" Margin="0,8,0,4" />
+      <TextBlock x:Name="HelpExamples" FontSize="14" Foreground="#595959" TextWrapping="Wrap" Margin="0,8,0,4" Visibility="Collapsed"
+                 Text="Mở file Excel, rồi gõ việc cần làm. Ví dụ: tính tổng cột Tiền; tính trung bình; tìm số lớn nhất." />
+      <TextBlock x:Name="LessonsTitle" Text="Bài học Excel miễn phí:" FontSize="14" Foreground="#595959" Margin="0,8,0,4" />
       <WrapPanel x:Name="LessonButtons" />
       <DockPanel Margin="0,4,0,0">
         <Grid DockPanel.Dock="Right" Margin="8,0,0,0">

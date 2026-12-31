@@ -65,4 +65,15 @@ public class ChatClientTests
         var big = new List<ChatMessage> { new("user", new('a', 7000)), new("assistant", new('b', 7000)), new("user", "mới") };
         Assert.Equal("mới", Assert.Single(ChatClient.Recent(big)).Content);
     }
+
+    [Fact]
+    public async Task Reads_excel_plans()
+    {
+        static ChatClient Client(string body) => new(new HttpClient(new Fake(HttpStatusCode.OK, body)), new Uri("https://m.test/"), "tok");
+        var (plan, _) = await Client("{\"summary\":\"s\",\"edits\":[{\"range\":\"D2\",\"content\":\"=B2\"}],\"question\":\"\"}").PlanExcel("a", "b", default);
+        Assert.Equal(new ExcelEdit("D2", "=B2"), Assert.Single(plan!.Edits));
+        Assert.Equal("Cột nào?", (await Client("{\"edits\":[],\"question\":\"Cột nào?\"}").PlanExcel("a", "b", default)).Question);
+        await Assert.ThrowsAsync<ChatException>(() => Client("{\"edits\":[{\"range\":\"D2\"}]}").PlanExcel("a", "b", default));
+        await Assert.ThrowsAsync<ChatException>(() => Client("{}").PlanExcel("a", "b", default));
+    }
 }

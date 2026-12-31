@@ -163,3 +163,28 @@ def test_model_file_loads_only_models_with_keys(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "x")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
     assert {m.name for m in load_models(path)} == {"deepseek-flash", "claude-haiku-5-5"}
+
+
+@pytest.mark.parametrize("answer, status, expected", [
+    ('{"summary":"Nhân","edits":[{"range":"D2","content":"=B2*C2"}]}', 200, "D2"),
+    ('```json\n{"question":"Cột nào?"}\n```', 200, "Cột nào?"),
+    ("Tôi không biết", 502, "nói rõ hơn"),
+    ('{"edits":[]}', 502, "nói rõ hơn"),
+    ('{"edits":[{"range":5}]}', 502, "nói rõ hơn"),
+])
+def test_excel_plan(tmp_path, monkeypatch, answer, status, expected):
+    monkeypatch.setenv("MAIN_KEY", "k")
+    sent = []
+
+    def handle(request):
+        sent.append(json.loads(request.content))
+        return reply(answer[:9], answer[9:])
+
+    ledger = Ledger(str(tmp_path / "db"), 10_000, 10_000)
+    with TestClient(create_app([MAIN], {"an": TOKEN}, ledger, 25_000, httpx.MockTransport(handle))) as client:
+        body = {"request": "nhân B với C", "sheet": "B2: 1 | C2: 2"}
+        assert client.post("/v1/excel-plan", json=body).status_code == 401
+        response = client.post("/v1/excel-plan", headers=AUTH, json=body)
+    assert response.status_code == status and expected in response.text
+    assert "B2: 1" in sent[0]["messages"][1]["content"] and "JSON" in sent[0]["messages"][0]["content"]
+    assert ledger.remaining("an") == 9995

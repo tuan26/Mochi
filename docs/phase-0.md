@@ -8,7 +8,7 @@ Rút gọn từ PRD v0.1. Mã yêu cầu theo PRD.
 | Nhân vật nổi | DES-01 đến DES-07 | Đã có code |
 | Chat tiếng Việt | CHT-01, 02, 03, 06, 07, 08 | Đã có code, chưa thử với model thật |
 | AI Gateway | MDL-01, 02, 05 đến 09, SEC-07, SEC-10 | Đã có code, chưa thử với model thật |
-| Đọc và sửa Excel | OFF-06, 08, 09, FIL-09, SEC-05 | Chưa làm; chờ kết quả thử lớp đọc Excel |
+| Đọc và sửa Excel | OFF-06, 08, 09, FIL-09, SEC-05 | Đã có code, **chưa thử với Excel thật** |
 
 **Hoãn sang Phase 1:** ảnh chụp màn hình, giọng nói, lưu lịch sử hội thoại.
 **Hoãn sang Phase 2:** điều khiển chuột và bàn phím, làm cùng nút dừng khẩn cấp và audit log.
@@ -18,6 +18,19 @@ Rút gọn từ PRD v0.1. Mã yêu cầu theo PRD.
 - Khoanh đúng ít nhất 18/20 tình huống.
 - Sửa Excel đúng ít nhất 18/20 tác vụ, không làm hỏng file gốc lần nào.
 - Đo được chi phí thật của mỗi câu hỏi, đủ để giữ trong trần đã chọn.
+
+## Cách thử sửa Excel
+
+Dùng một file **bản sao**. Bật **Làm giúp tôi**, thử từng việc và ghi đúng/sai:
+
+1. Tính tổng, trung bình, số lớn nhất, số nhỏ nhất: gọi tên cột, rồi thử lại bằng cách bấm vào cột.
+2. Cột có ô trống ở giữa; cột đã có tổng; trang có nhiều cột số mà không nói rõ cột nào.
+3. Bảng dạng Table: chỉ ô đã xem trước được sửa, không lan ra cả cột.
+4. Hoàn tác ngay; hoàn tác sau khi tự sửa ô kết quả (Mochi phải từ chối).
+5. Sửa ô trong lúc đang xem trước, rồi bấm Đồng ý (Mochi phải từ chối).
+6. Trang đang khóa, ô gộp, ô định dạng Text (Mochi phải từ chối hoặc trả lại như cũ).
+7. Đang nhập dở một ô thì gửi yêu cầu (Mochi phải báo Excel đang bận).
+8. Mở bản sao lưu và so với file trước khi sửa. Đóng file gốc không lưu: file phải y nguyên.
 
 ## Lựa chọn tạm cho Phase 0
 

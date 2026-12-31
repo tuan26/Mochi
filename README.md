@@ -2,8 +2,9 @@
 
 Trợ lý trên Windows cho người Việt chưa quen dùng AI: một nhân vật nổi trên màn hình, dạy Excel từng bước và trò chuyện bằng tiếng Việt. Phạm vi và trạng thái: [docs/phase-0.md](docs/phase-0.md).
 
-- **Dạy Excel:** 5 bài chạy hoàn toàn trên máy. Mochi khoanh chỗ cần bấm; người dùng luôn là người bấm. Mochi không sửa file.
-- **Chat:** câu hỏi không có bài sẵn được gửi tới Mochi Gateway, rồi tới nhà cung cấp AI. Chỉ gửi chữ người dùng gõ và các lượt chat gần nhất.
+- **Dạy Excel:** 5 bài chạy hoàn toàn trên máy. Mochi khoanh chỗ cần bấm; người dùng tự bấm.
+- **Làm giúp trên Excel:** Mochi cho xem trước phần sẽ sửa, chờ đồng ý, sao lưu, rồi mới sửa; có nút Hoàn tác và không tự lưu file. Tổng, trung bình, lớn nhất, nhỏ nhất của một cột làm ngay trên máy, không cần AI. Việc khác cần AI, và Mochi hỏi trước khi gửi phần trích của bảng.
+- **Chat:** câu hỏi không có bài sẵn được gửi tới Mochi Gateway, rồi tới nhà cung cấp AI. Khi chat, chỉ gửi chữ người dùng gõ và các lượt gần nhất.
 
 ## Chạy thử (Windows 10/11, Excel bản desktop)
 
@@ -13,7 +14,7 @@ Tải `Mochi-win-x64` trong tab **Actions** của lần build mới nhất, gi�
 dotnet run --project src/Mochi.App
 ```
 
-Ở mỗi bước, bấm **✓ Chỉ đúng** hoặc **✗ Chỉ sai**. Kết quả lưu tại `%LOCALAPPDATA%\Mochi\ket-qua.csv`. Mốc đạt là đúng 18/20 tình huống.
+Khi học bài, ở mỗi bước bấm **✓ Chỉ đúng** hoặc **✗ Chỉ sai**. Kết quả lưu tại `%LOCALAPPDATA%\Mochi\ket-qua.csv`. Mốc đạt là đúng 18/20 tình huống.
 
 Nếu Mochi không tìm thấy nút, bấm chuột phải vào nhân vật, chọn **Xuất tên nút của Excel**, rồi thêm tên đúng vào `src/Mochi.Core/lessons.json`. Các tên nút trong file này, nhất là tên tiếng Việt, chưa được đối chiếu với Excel thật.
 

@@ -30,7 +30,7 @@ public partial class MainWindow : Window
         }
         ResetChat();
         // Đóng khung chat chỉ là ẩn đi; nhân vật vẫn ở trên màn hình.
-        Closing += (_, e) => { e.Cancel = true; Stop(); _answering?.Cancel(); Hide(); };
+        Closing += (_, e) => { e.Cancel = true; Stop(); CloseHelp(); _answering?.Cancel(); Hide(); };
     }
 
     internal void ApplyLook()
@@ -53,6 +53,7 @@ public partial class MainWindow : Window
     private async void Start(Lesson lesson)
     {
         Stop();
+        CloseHelp();
         var cancel = _running = new CancellationTokenSource();
         var session = _session = new LessonSession(lesson);
         SessionButtons.Visibility = Visibility.Visible;

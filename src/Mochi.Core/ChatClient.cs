@@ -27,12 +27,7 @@ public sealed class ChatClient(HttpClient http, Uri gateway, string token)
 
     public async IAsyncEnumerable<ChatChunk> Ask(IReadOnlyList<ChatMessage> history, [EnumeratorCancellation] CancellationToken cancel)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(gateway, "v1/chat"))
-        {
-            Content = JsonContent.Create(new { messages = Recent(history) }, options: JsonSerializerOptions.Web),
-        };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
+        using var request = Post("v1/chat", new { messages = Recent(history) });
         using var response = await Send(request, cancel);
         if (!response.IsSuccessStatusCode) throw new ChatException(await Explain(response, cancel));
 
@@ -51,6 +46,29 @@ public sealed class ChatClient(HttpClient http, Uri gateway, string token)
         }
         throw new ChatException("Kết nối bị ngắt giữa chừng. Bạn thử lại nhé.");
     }
+
+    /// <summary>Nhờ AI đề xuất cách sửa Excel. Đề xuất chưa đáng tin: phải qua PlanGuard và người dùng đồng ý.</summary>
+    /// <returns>Plan, hoặc Question nếu AI cần hỏi thêm.</returns>
+    public async Task<(EditPlan? Plan, string? Question)> PlanExcel(string request, string sheet, CancellationToken cancel)
+    {
+        using var message = Post("v1/excel-plan", new { request, sheet });
+        using var response = await Send(message, cancel);
+        if (!response.IsSuccessStatusCode) throw new ChatException(await Explain(response, cancel));
+        PlanReply? reply;
+        try { reply = await response.Content.ReadFromJsonAsync<PlanReply>(JsonSerializerOptions.Web, cancel); }
+        catch (JsonException) { reply = null; }
+        if (reply?.Edits is { Count: > 0 } edits && edits.All(e => e is { Range: not null, Content: not null }))
+            return (new(reply.Summary ?? "", edits), null);
+        return (null, string.IsNullOrEmpty(reply?.Question) ? throw new ChatException("Mochi chưa hiểu câu trả lời của AI. Bạn thử lại nhé.") : reply.Question);
+    }
+
+    private sealed record PlanReply(string? Summary, List<ExcelEdit>? Edits, string? Question);
+
+    private HttpRequestMessage Post(string path, object body) => new(HttpMethod.Post, new Uri(gateway, path))
+    {
+        Content = JsonContent.Create(body, options: JsonSerializerOptions.Web),
+        Headers = { Authorization = new AuthenticationHeaderValue("Bearer", token) },
+    };
 
     /// <summary>Chỉ gửi các lượt gần nhất, để không tốn tiền cho phần hội thoại cũ.</summary>
     internal static IReadOnlyList<ChatMessage> Recent(IReadOnlyList<ChatMessage> history)

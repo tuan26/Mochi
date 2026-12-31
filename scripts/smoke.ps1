@@ -38,5 +38,16 @@ try {
   Start-Sleep 2; Shot '2-lesson'
   $p.Refresh()
   if ($p.HasExited) { throw 'Mochi crashed during the lesson' }
+
+  # Làm giúp tôi khi chưa mở Excel: phải giải thích, không được treo hay thoát.
+  $chat.FindFirst('Descendants', (By $A::AutomationIdProperty 'HelpMode')).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+  $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('tính tổng cột Tiền')
+  $chat.FindFirst('Descendants', (By $A::AutomationIdProperty 'SendButton')).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+  $null = Wait-For {
+    $chat.FindAll('Descendants', (By $A::ControlTypeProperty ([Windows.Automation.ControlType]::Edit))) |
+      Where-Object { $_.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -like '*mở file Excel*' }
+  } 'open-Excel message'
+  Start-Sleep 1; Shot '3-help'
+  $p.Refresh()
   "Working set: $([int]($p.WorkingSet64/1MB)) MB; private: $([int]($p.PrivateMemorySize64/1MB)) MB"
 } finally { if (-not $p.HasExited) { Stop-Process -Id $p.Id } }

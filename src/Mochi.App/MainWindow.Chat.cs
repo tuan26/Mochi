@@ -18,6 +18,8 @@ public partial class MainWindow
         var text = Question.Text.Trim();
         if (text == "" || _answering is not null) return;
 
+        if (HelpMode.IsChecked == true) { await HelpWithExcel(text); return; }
+
         // Có bài sẵn thì dạy luôn trên máy: nhanh hơn và không tốn hạn mức AI.
         if (LessonMatcher.Find(text, _lessons) is { } lesson)
         {
@@ -77,7 +79,7 @@ public partial class MainWindow
         var token = new PasswordBox { Password = _settings.Token };
         while (Dialogs.Ask("Kết nối AI",
             "Câu hỏi bạn gõ sẽ được gửi tới máy chủ Mochi và nhà cung cấp AI ở nước ngoài để trả lời. " +
-            "Mochi không gửi màn hình hay file của bạn. Đừng gõ mật khẩu, mã OTP hoặc số thẻ.\n\n" +
+            "Mochi không tự gửi màn hình hay file của bạn; khi cần một phần bảng Excel, Mochi sẽ cho bạn xem và hỏi trước. Đừng gõ mật khẩu, mã OTP hoặc số thẻ.\n\n" +
             "Nếu đồng ý, bạn nhập địa chỉ máy chủ và mã truy cập:", Detach(url), Detach(token)))
         {
             if (!ChatClient.TryParseGateway(url.Text, out _)) MessageBox.Show("Địa chỉ cần bắt đầu bằng https://", "Mochi");
@@ -99,6 +101,14 @@ public partial class MainWindow
         return control;
     }
 
+    private void OnModeChanged(object sender, RoutedEventArgs e)
+    {
+        if (HelpExamples is null) return; // đang dựng cửa sổ
+        var help = HelpMode.IsChecked == true;
+        HelpExamples.Visibility = help ? Visibility.Visible : Visibility.Collapsed;
+        LessonsTitle.Visibility = LessonButtons.Visibility = help ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void OnStopAnswer(object sender, RoutedEventArgs e) => _answering?.Cancel();
     private void OnNewChat(object sender, RoutedEventArgs e) => ResetChat();
 
@@ -109,6 +119,7 @@ public partial class MainWindow
         SetAnswering(false);
         _history.Clear();
         Messages.Children.Clear();
+        CloseHelp();
         AddBubble($"Chào bạn! Mình là {_settings.Name}. Bạn cứ hỏi bằng tiếng Việt bình thường, hoặc chọn một bài học Excel bên dưới.", mine: false);
     }
 
