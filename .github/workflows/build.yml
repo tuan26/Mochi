@@ -1,0 +1,28 @@
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests/Mochi.Core.Tests -c Release
+      - run: dotnet publish src/Mochi.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Smoke test (runner has no Excel)
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/Mochi.exe -PassThru
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          while (-not $p.HasExited -and $p.MainWindowHandle -eq 0 -and $sw.Elapsed.TotalSeconds -lt 60) { Start-Sleep -Milliseconds 100; $p.Refresh() }
+          if ($p.HasExited) { throw "Mochi exited with code $($p.ExitCode)" }
+          if ($p.MainWindowHandle -eq 0) { throw "No window after 60 s" }
+          "Window after $([int]$sw.Elapsed.TotalMilliseconds) ms"
+          Start-Sleep 5; $p.Refresh()
+          if ($p.HasExited) { throw "Mochi exited with code $($p.ExitCode)" }
+          "Working set: $([int]($p.WorkingSet64/1MB)) MB; private: $([int]($p.PrivateMemorySize64/1MB)) MB"
+          Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@v4
+        with: { name: Mochi-win-x64, path: publish/Mochi.exe }

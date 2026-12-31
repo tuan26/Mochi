@@ -1,0 +1,78 @@
+[
+  {
+    "id": "sum",
+    "title": "Tính tổng một cột",
+    "phrases": ["tính tổng", "cộng tổng", "cộng cột", "tổng tiền", "tổng cột", "cộng các số", "autosum", "hàm sum"],
+    "steps": [
+      { "text": "Bấm vào ô trống ngay dưới cột số cần cộng.", "cell": "SumCell", "done": "ReadyToSum" },
+      {
+        "text": "Bấm nút tính tổng (hình chữ Σ).", "done": "SumStarted",
+        "controls": [
+          { "names": ["AutoSum", "Sum", "Tự động tính tổng", "Tính tổng", "Tổng"] },
+          { "names": ["Home", "Trang đầu", "Trang chủ"], "hint": "Trước hết, mở thẻ này để thấy nút Σ." }
+        ]
+      },
+      { "text": "Excel đã tự chọn các số. Nhấn phím Enter để nhận kết quả.", "done": "SumEntered" }
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Lọc dữ liệu",
+    "phrases": ["lọc dữ liệu", "bộ lọc", "lọc danh sách", "lọc theo", "tạo lọc", "filter"],
+    "steps": [
+      { "text": "Bấm vào một ô bất kỳ trong bảng dữ liệu.", "cell": "FirstDataCell", "done": "InsideData" },
+      {
+        "text": "Bấm nút Lọc (Filter, hình cái phễu).", "done": "FilterOn",
+        "controls": [
+          { "names": ["Filter", "Lọc", "Bộ lọc"] },
+          { "names": ["Data", "Dữ liệu"], "hint": "Trước hết, mở thẻ này để thấy nút Lọc." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "freeze",
+    "title": "Giữ dòng tiêu đề khi cuộn",
+    "phrases": ["cố định dòng", "cố định tiêu đề", "giữ tiêu đề", "giữ dòng", "đóng băng", "tiêu đề khi cuộn", "freeze"],
+    "steps": [
+      {
+        "text": "Bấm Cố định hàng trên cùng (Freeze Top Row).", "done": "PanesFrozen",
+        "controls": [
+          { "names": ["Freeze Top Row", "Cố định Hàng Trên cùng", "Cố định Dòng Trên cùng"] },
+          { "names": ["Freeze Panes", "Cố định Ngăn", "Cố định Panel"], "hint": "Bấm nút này để mở menu cố định." },
+          { "names": ["View", "Xem", "Dạng xem"], "hint": "Trước hết, mở thẻ này." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bold-header",
+    "title": "In đậm dòng tiêu đề",
+    "phrases": ["in đậm", "chữ đậm", "tô đậm", "bôi đậm", "bold"],
+    "steps": [
+      { "text": "Chọn các ô tiêu đề ở dòng 1: bấm ô đầu tiên, giữ chuột và kéo tới ô cuối.", "cell": "HeaderRow", "done": "HeaderSelected" },
+      {
+        "text": "Bấm nút chữ đậm (B).", "done": "HeaderBold",
+        "controls": [
+          { "names": ["Bold", "Đậm", "In đậm"] },
+          { "names": ["Home", "Trang đầu", "Trang chủ"], "hint": "Trước hết, mở thẻ này để thấy nút B." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wrap",
+    "title": "Hiện hết chữ bị che trong ô",
+    "phrases": ["chữ bị che", "chữ bị mất", "không hiện hết chữ", "xuống dòng trong ô", "ngắt dòng", "chữ tràn", "wrap text"],
+    "steps": [
+      { "text": "Bấm vào ô có chữ bị che.", "cell": "FirstDataCell", "done": "InsideData" },
+      {
+        "text": "Bấm nút Ngắt dòng (Wrap Text).", "done": "TextWrapped",
+        "controls": [
+          { "names": ["Wrap Text", "Ngắt dòng", "Ngắt văn bản"] },
+          { "names": ["Home", "Trang đầu", "Trang chủ"], "hint": "Trước hết, mở thẻ này để thấy nút Ngắt dòng." }
+        ]
+      }
+    ]
+  }
+]
