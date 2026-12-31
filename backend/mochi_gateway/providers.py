@@ -1,21 +1,24 @@
-"""Gọi model qua API kiểu OpenAI Chat Completions."""
+"""Gọi các nhà cung cấp: Claude qua SDK chính thức, các hãng khác qua API kiểu OpenAI."""
 
 import json
 import os
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
+import anthropic
 import httpx
 
 
 @dataclass(frozen=True)
 class Model:
+    provider: str  # "openai" (mọi API kiểu OpenAI) hoặc "anthropic"
     name: str
-    base_url: str
     key_env: str
     usd_in: float
     usd_out: float
+    base_url: str = ""
     max_tokens_param: str = "max_tokens"
+    checked: bool = False
 
     def usd(self, tokens_in: int, tokens_out: int) -> float:
         return (tokens_in * self.usd_in + tokens_out * self.usd_out) / 1_000_000
@@ -33,7 +36,39 @@ class ProviderError(Exception):
         self.may_be_billed = may_be_billed
 
 
-async def stream(client: httpx.AsyncClient, model: Model, messages: list[dict], max_tokens: int) -> AsyncIterator[str | Usage]:
+@dataclass(frozen=True)
+class Clients:
+    http: httpx.AsyncClient
+    claude: anthropic.AsyncAnthropic | None
+
+
+def stream(clients: Clients, model: Model, messages: list[dict], max_tokens: int) -> AsyncIterator[str | Usage]:
+    if model.provider == "anthropic":
+        return _claude(clients.claude, model, messages, max_tokens)
+    return _openai_style(clients.http, model, messages, max_tokens)
+
+
+async def _claude(client: anthropic.AsyncAnthropic, model: Model, messages: list[dict], max_tokens: int) -> AsyncIterator[str | Usage]:
+    system, *turns = messages
+    try:
+        async with client.messages.stream(
+            model=model.name, max_tokens=max_tokens, system=system["content"], messages=turns,
+            output_config={"effort": "low"},  # hỏi đáp ngắn: suy nghĩ ít để nhanh và rẻ
+        ) as response:
+            async for text in response.text_stream:
+                yield text
+            final = await response.get_final_message()
+        yield Usage(final.usage.input_tokens, final.usage.output_tokens)
+        if final.stop_reason == "refusal":
+            raise ProviderError("refusal", may_be_billed=True)
+    except anthropic.APIStatusError as error:
+        # Lỗi báo giữa luồng có mã 200: model có thể đã chạy một phần.
+        raise ProviderError(f"HTTP {error.status_code}", may_be_billed=error.status_code == 200) from error
+    except anthropic.APIError as error:
+        raise ProviderError(type(error).__name__, may_be_billed=True) from error
+
+
+async def _openai_style(client: httpx.AsyncClient, model: Model, messages: list[dict], max_tokens: int) -> AsyncIterator[str | Usage]:
     body = {
         "model": model.name, "messages": messages, "stream": True,
         "stream_options": {"include_usage": True}, model.max_tokens_param: max_tokens,

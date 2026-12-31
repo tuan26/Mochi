@@ -31,7 +31,7 @@ pip install -r requirements.txt
 
 | Biến | Ý nghĩa | Mặc định |
 |---|---|---|
-| `DEEPSEEK_API_KEY`, `OPENAI_API_KEY` | Model thiếu key sẽ bị bỏ qua | – |
+| `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DASHSCOPE_API_KEY` (Qwen) | Đặt key nào thì dùng nhà cung cấp đó; cần ít nhất một | – |
 | `MOCHI_TOKENS` | Mã truy cập từng người, dạng `an=<mã>,binh=<mã>`, mỗi mã từ 24 ký tự | bắt buộc |
 | `MOCHI_USER_VND` | Trần chi phí AI mỗi người mỗi tháng | 8000 |
 | `MOCHI_TOTAL_VND` | Trần chi phí AI toàn hệ thống mỗi tháng | 200000 |
@@ -43,6 +43,8 @@ python -m uvicorn --factory mochi_gateway.app:from_env --port 8000
 ```
 
 Trong Mochi, bấm chuột phải vào nhân vật, chọn **Kết nối AI…**, nhập `http://localhost:8000` và mã truy cập. Nếu Gateway ở máy khác thì bắt buộc dùng HTTPS.
+
+Với mỗi câu hỏi, Gateway gọi model rẻ nhất trước, lỗi thì chuyển sang model rẻ kế tiếp, tối đa 3 model.
 
 Model và giá nằm trong `backend/models.json`. **Hãy đối chiếu tên và giá với trang chính thức trước khi dùng thật**, vì hạn mức được tính từ giá này.
 

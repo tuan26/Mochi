@@ -8,17 +8,20 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
+import anthropic
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from .ledger import Ledger, QuotaExceeded
-from .providers import Model, ProviderError, Usage, stream
+from .providers import Clients, Model, ProviderError, Usage, stream
 
 log = logging.getLogger("mochi")
 
-MAX_OUTPUT_TOKENS = 1200
+MAX_OUTPUT_TOKENS = 1500  # gồm cả phần model suy nghĩ
+MAX_ATTEMPTS = 3
+TYPICAL_IN, TYPICAL_OUT = 800, 500  # một câu hỏi thường, dùng để xếp model theo giá
 MAX_TOTAL_CHARS = 12_000
 MIN_TOKEN_LENGTH = 24
 
@@ -54,11 +57,15 @@ def load_tokens(value: str) -> dict[str, str]:
 
 
 def create_app(models: list[Model], tokens: dict[str, str], ledger: Ledger, vnd_per_usd: float,
-               transport: httpx.AsyncBaseTransport | None = None) -> FastAPI:
+               transport: httpx.AsyncBaseTransport | None = None,
+               claude: anthropic.AsyncAnthropic | None = None) -> FastAPI:
+    # Rẻ nhất trước. Giới hạn số lần thử để một câu hỏi không tốn quá nhiều.
+    models = sorted(models, key=lambda m: m.usd(TYPICAL_IN, TYPICAL_OUT))[:MAX_ATTEMPTS]
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         async with httpx.AsyncClient(transport=transport, timeout=httpx.Timeout(30, connect=5)) as client:
-            app.state.client = client
+            app.state.clients = Clients(client, claude)
             yield
 
     app = FastAPI(title="Mochi Gateway", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -75,7 +82,7 @@ def create_app(models: list[Model], tokens: dict[str, str], ledger: Ledger, vnd_
 
     @app.get("/healthz")
     def health():
-        return {"ok": True, "models": len(models)}
+        return {"ok": True, "models": [m.name for m in models]}
 
     @app.get("/v1/usage")
     def usage(user: str = Depends(current_user)):
@@ -107,7 +114,7 @@ def create_app(models: list[Model], tokens: dict[str, str], ledger: Ledger, vnd_
                     started, real = False, None
                     used, pending = model.name, worst[model.name]
                     try:
-                        async for part in stream(request.app.state.client, model, messages, MAX_OUTPUT_TOKENS):
+                        async for part in stream(request.app.state.clients, model, messages, MAX_OUTPUT_TOKENS):
                             if isinstance(part, Usage):
                                 real = part
                             else:
@@ -115,7 +122,11 @@ def create_app(models: list[Model], tokens: dict[str, str], ledger: Ledger, vnd_
                                 yield sse("delta", text=part)
                     except ProviderError as error:
                         log.warning("model=%s error=%s", model.name, error)
-                        cost += worst[model.name] if error.may_be_billed else 0
+                        if real:
+                            tokens_seen = real
+                            cost += model.usd(real.tokens_in, real.tokens_out) * vnd_per_usd
+                        elif error.may_be_billed:
+                            cost += worst[model.name]
                         pending = 0
                         if started:
                             break  # đã hiện một phần câu trả lời, đổi model sẽ ghép hai câu khác nhau
@@ -149,8 +160,15 @@ def sse(kind: str, **data) -> str:
 
 def from_env() -> FastAPI:
     env = os.environ
+    models = load_models(Path(env.get("MOCHI_MODELS", Path(__file__).parent.parent / "models.json")))
+    for m in models:
+        if not m.checked:
+            log.warning("%s: tên và giá chưa được đối chiếu với trang chính thức", m.name)
+    claude_key = next((env[m.key_env] for m in models if m.provider == "anthropic"), None)
     return create_app(
-        models=load_models(Path(env.get("MOCHI_MODELS", Path(__file__).parent.parent / "models.json"))),
+        models=models,
+        # Không tự thử lại: Gateway đã có model dự phòng, và thử lại có thể bị tính tiền hai lần.
+        claude=claude_key and anthropic.AsyncAnthropic(api_key=claude_key, max_retries=0, timeout=30),
         tokens=load_tokens(env["MOCHI_TOKENS"]),
         ledger=Ledger(env.get("MOCHI_DB", "mochi.db"),
                       user_limit=float(env.get("MOCHI_USER_VND", 8_000)),

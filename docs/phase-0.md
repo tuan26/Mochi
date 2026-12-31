@@ -23,4 +23,5 @@ Rút gọn từ PRD v0.1. Mã yêu cầu theo PRD.
 
 - Người thử dùng mã truy cập do quản trị cấp; tài khoản (ACC) làm sau.
 - Gateway ghi chi phí bằng SQLite. Chuyển sang PostgreSQL khi chạy nhiều máy chủ.
-- Gateway gọi thẳng API kiểu OpenAI, nên chưa cần LiteLLM hay OpenRouter.
+- Gateway hỗ trợ DeepSeek, OpenAI, Gemini, Qwen (API kiểu OpenAI) và Claude (SDK chính thức), xếp theo giá. Chưa phân loại câu hỏi để chọn model (MDL-03, 04).
+- Chưa cần LiteLLM hay OpenRouter.

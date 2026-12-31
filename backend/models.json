@@ -1,13 +1,10 @@
 {
-  "_note": "Gọi theo thứ tự: model đầu là chính, các model sau là dự phòng. Tên và giá (USD / 1 triệu token) lấy từ trang tổng hợp ngày 2026-12-31, CHƯA đối chiếu trang chính thức của nhà cung cấp. DeepSeek dùng giá giờ cao điểm.",
+  "_note": "Gateway tự gọi model rẻ nhất trước, lỗi thì chuyển sang model rẻ kế tiếp; thứ tự trong file không quan trọng. Model thiếu API key bị bỏ qua. Giá là USD / 1 triệu token. checked=false nghĩa là tên hoặc giá mới lấy từ kết quả tìm kiếm ngày 2026-12-31, chưa đối chiếu trang chính thức. DeepSeek dùng giá giờ cao điểm.",
   "models": [
-    {
-      "name": "deepseek-flash", "base_url": "https://api.deepseek.com", "key_env": "DEEPSEEK_API_KEY",
-      "usd_in": 0.30, "usd_out": 1.20, "max_tokens_param": "max_tokens"
-    },
-    {
-      "name": "gpt-5.4-nano", "base_url": "https://api.openai.com/v1", "key_env": "OPENAI_API_KEY",
-      "usd_in": 0.20, "usd_out": 1.25, "max_tokens_param": "max_completion_tokens"
-    }
+    {"provider": "openai", "name": "deepseek-flash", "base_url": "https://api.deepseek.com", "key_env": "DEEPSEEK_API_KEY", "usd_in": 0.30, "usd_out": 1.20, "checked": false},
+    {"provider": "openai", "name": "gpt-5.4-nano", "base_url": "https://api.openai.com/v1", "key_env": "OPENAI_API_KEY", "usd_in": 0.20, "usd_out": 1.25, "max_tokens_param": "max_completion_tokens", "checked": false},
+    {"provider": "openai", "name": "gemini-3.5-flash-lite", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "key_env": "GEMINI_API_KEY", "usd_in": 0.15, "usd_out": 1.25, "checked": false},
+    {"provider": "openai", "name": "qwen-flash", "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "key_env": "DASHSCOPE_API_KEY", "usd_in": 0.05, "usd_out": 0.40, "checked": false},
+    {"provider": "anthropic", "name": "claude-haiku-5-5", "key_env": "ANTHROPIC_API_KEY", "usd_in": 0.10, "usd_out": 0.50, "checked": true}
   ]
 }

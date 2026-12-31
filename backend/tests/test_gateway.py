@@ -1,18 +1,21 @@
 import json
 import sqlite3
+from pathlib import Path
 
+import anthropic
 import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from mochi_gateway.app import create_app, load_tokens
+from mochi_gateway.app import create_app, load_models, load_tokens
 from mochi_gateway.ledger import Ledger, QuotaExceeded
 from mochi_gateway.providers import Model
 
 TOKEN = "t" * 24
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
-MAIN = Model("main", "https://main.test", "MAIN_KEY", 1, 2)
-SPARE = Model("spare", "https://spare.test", "SPARE_KEY", 1, 2)
+MAIN = Model("openai", "main", "MAIN_KEY", 1, 2, "https://main.test")
+SPARE = Model("openai", "spare", "SPARE_KEY", 1, 3, "https://spare.test")
 
 
 def reply(*texts, usage=True, done=True):
@@ -40,7 +43,7 @@ def run(tmp_path, monkeypatch):
             return handlers[request.url.host](request)
 
         ledger = Ledger(str(tmp_path / "db"), limit, total)
-        app = create_app([MAIN, SPARE], {"an": TOKEN}, ledger, 25_000, httpx.MockTransport(handle))
+        app = create_app([SPARE, MAIN], {"an": TOKEN}, ledger, 25_000, httpx.MockTransport(handle))
         with TestClient(app) as client:
             response = client.post("/v1/chat", headers=AUTH, json={"messages": [{"role": "user", "content": content}]})
         events = [json.loads(x[6:]) for x in response.text.split("\n\n") if x.startswith("data: ")]
@@ -61,7 +64,7 @@ def test_streams_and_charges_real_usage(run):
 def test_falls_back_without_charging_for_refusals(run, broken):
     _, events, ledger, calls = run({"main.test": broken, "spare.test": lambda _: reply("ok")})
     assert [e["type"] for e in events] == ["delta", "done"]
-    assert ledger.remaining("an") == 9995
+    assert ledger.remaining("an") == 9993.75  # (100*1 + 50*3) / 1e6 * 25.000
 
 
 def test_does_not_mix_two_models_after_text_was_shown(run):
@@ -110,3 +113,53 @@ def test_ledger_never_stores_the_conversation(run, tmp_path):
 def test_short_tokens_are_refused():
     with pytest.raises(RuntimeError):
         load_tokens("an=ngan")
+
+
+def ask_claude(tmp_path, body, status=200):
+    sent = []
+
+    def handle(request):
+        sent.append(json.loads(request.content))
+        return httpx2.Response(status, text=body, headers={"content-type": "text/event-stream" if status == 200 else "application/json"})
+
+    claude = anthropic.AsyncAnthropic(api_key="k", max_retries=0, http_client=anthropic.DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handle)))
+    ledger = Ledger(str(tmp_path / "db"), 10_000, 10_000)
+    model = Model("anthropic", "claude-haiku-5-5", "K", 1, 2)
+    with TestClient(create_app([model], {"an": TOKEN}, ledger, 25_000, claude=claude)) as client:
+        text = client.post("/v1/chat", headers=AUTH, json={"messages": [{"role": "user", "content": "hi"}]}).text
+    return [json.loads(x[6:]) for x in text.split("\n\n") if x], ledger, sent
+
+
+def claude_stream(text, stop):
+    events = [{"type": "message_start", "message": {"id": "m", "type": "message", "role": "assistant", "model": "claude-haiku-5-5",
+               "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 100, "output_tokens": 1}}}]
+    if text:
+        events += [{"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+                   {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": text}},
+                   {"type": "content_block_stop", "index": 0}]
+    events += [{"type": "message_delta", "delta": {"stop_reason": stop, "stop_sequence": None}, "usage": {"output_tokens": 50}},
+               {"type": "message_stop"}]
+    return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events)
+
+
+def test_claude_streams_and_charges(tmp_path):
+    events, _, sent = ask_claude(tmp_path, claude_stream("Chào bạn", "end_turn"))
+    assert events == [{"type": "delta", "text": "Chào bạn"}, {"type": "done", "cost_vnd": 5.0, "remaining_vnd": 9995.0}]
+    assert "Mochi" in sent[0]["system"] and [m["role"] for m in sent[0]["messages"]] == ["user"]
+
+
+def test_claude_refusal_and_http_errors(tmp_path):
+    events, ledger, _ = ask_claude(tmp_path, claude_stream("", "refusal"))
+    assert events[-1]["type"] == "error" and ledger.remaining("an") == 9995
+    events, ledger, _ = ask_claude(tmp_path, '{"type":"error","error":{"type":"overloaded_error","message":"x"}}', 529)
+    assert events[-1]["type"] == "error" and ledger.remaining("an") == 9995  # không tính thêm
+
+
+def test_model_file_loads_only_models_with_keys(monkeypatch):
+    for name in ("DEEPSEEK", "OPENAI", "GEMINI", "DASHSCOPE", "ANTHROPIC"):
+        monkeypatch.delenv(f"{name}_API_KEY", raising=False)
+    path = Path(__file__).parent.parent / "models.json"
+    assert load_models(path) == []
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "x")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    assert {m.name for m in load_models(path)} == {"deepseek-flash", "claude-haiku-5-5"}
