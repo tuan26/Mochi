@@ -6,7 +6,7 @@ Mỗi video 45–75 giây, một ý, quay màn hình thật. Lời đọc dướ
 - Tự làm lại đúng thao tác trong video và chỉ dùng kết quả thật vừa quay được.
 - Không để lộ tên, số điện thoại, file của người khác trên màn hình.
 - Giá và tính năng AI thay đổi nhanh: kiểm tra lại trong ngày quay.
-- Chưa nhắc tên sản phẩm cho tới khi chốt tên.
+- Chưa nhắc tên Kemigo cho tới khi tra xong nhãn hiệu, tên miền và tên kênh.
 
 **Khung chung:** câu mở đầu nói đúng nỗi lo (3 giây) → làm mẫu → một câu nhắc lại → mời để lại câu hỏi. Phụ đề lớn, mỗi lần tối đa 7–8 chữ.
 

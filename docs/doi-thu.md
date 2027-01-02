@@ -8,7 +8,7 @@ Dựa trên trang công khai; chưa cài đặt hay đo thử sản phẩm nào.
 
 ## Hai sản phẩm giống nhất
 
-| | Mellow | Coopanion | Mochi hiện tại |
+| | Mellow | Coopanion | Kemigo hiện tại |
 |---|---|---|---|
 | Mức quan tâm trên GitHub | 23 sao | 4.400 sao | – |
 | Bản mới nhất | 1.6.1 (03/12) | 0.2.31 (26/12) | bản thử nghiệm |
@@ -25,14 +25,14 @@ Nguồn: [Mellow](https://github.com/Tarun-032/Mellow), [bản phát hành Mello
 
 ### Không tái sử dụng mã nguồn
 
-- Cả hai dùng **AGPL-3.0**. Lấy code vào Mochi rồi phát hành thì phải mở mã nguồn Mochi theo AGPL. Vẫn được bán, nhưng ai cũng có quyền sao chép.
+- Cả hai dùng **AGPL-3.0**. Lấy code vào Kemigo rồi phát hành thì phải mở mã nguồn Kemigo theo AGPL. Vẫn được bán, nhưng ai cũng có quyền sao chép.
 - Mellow không cấp quyền dùng tên, logo và hình nhân vật. Một phần hình của Coopanion nằm ngoài AGPL.
 - Công nghệ cũng khác (Tauri + Python; Electron), nên tiết kiệm được ít.
 - Được phép: dùng thử, đọc tài liệu, học ý tưởng rồi tự viết. Hỏi luật sư nếu muốn dùng bất kỳ dòng code nào.
 
 ## Học điểm mạnh
 
-| Điểm mạnh | Của ai | Mochi làm gì | Khi nào |
+| Điểm mạnh | Của ai | Kemigo làm gì | Khi nào |
 |---|---|---|---|
 | Phím tắt gọi trợ lý ở mọi nơi | Mellow, Coopanion | DES-09 | Ngay sau khi thử Excel |
 | Nói thay vì gõ | Mellow, Coopanion | VOC-01 đến 04; tính cả tiền nhận giọng nói vào hạn mức | Phase 1 |
@@ -43,7 +43,7 @@ Nguồn: [Mellow](https://github.com/Tarun-032/Mellow), [bản phát hành Mello
 
 ## Khoét điểm yếu
 
-| Điểm yếu | Bằng chứng | Mochi làm khác |
+| Điểm yếu | Bằng chứng | Kemigo làm khác |
 |---|---|---|
 | Chỉ nhầm nút | Mellow ghi nhận lỗi này, nhất là với biểu tượng nhỏ | Khớp đúng tên nút; không chắc thì không chỉ |
 | Gõ mất dòng, gộp đoạn | Coopanion #943, #960 | Ghi thẳng vào ô, đọc lại để kiểm tra |
@@ -67,18 +67,18 @@ Nguồn: [Mellow](https://github.com/Tarun-032/Mellow), [bản phát hành Mello
 
 [TP.HCM đặt mục tiêu](https://vneconomy.vn/tp-ho-chi-minh-dat-muc-tieu-pho-cap-kien-thuc-ai-den-hon-2-trieu-nguoi.htm) đào tạo AI cho ít nhất 1% dân số năm 2026. Các lớp ở phường, khu dân cư cần công cụ thực hành. Đề nghị cho họ dùng bản miễn phí, đổi lại là người dùng thật và phản hồi.
 
-## Điểm yếu của chính Mochi
+## Điểm yếu của chính Kemigo
 
 1. **Chưa chạy với Excel thật.** Mọi ưu thế ở trên là giả thuyết cho tới khi có kết quả.
 2. **Tên nút tiếng Việt chưa đối chiếu.** Cách khớp tên chỉ đúng khi danh sách tên đúng.
 3. **Quá ít bài.** 5 bài chưa đủ để quay lại mỗi tuần. Thư viện bài mới là thứ khó sao chép.
-4. **Tên.** MochiMochi có cả họ ứng dụng học ngoại ngữ; [MochiVocab](https://apps.apple.com/vn/app/id1484058499) có khoảng 44.000 đánh giá. Cùng nhóm giáo dục nên dễ nhầm và có rủi ro nhãn hiệu.
+4. **Tên Kemigo chưa tra nhãn hiệu.** Đã bỏ tên Mochi vì dễ nhầm với họ ứng dụng MochiMochi ([MochiVocab](https://apps.apple.com/vn/app/id1484058499) có khoảng 44.000 đánh giá). Tìm nhanh trên web chỉ thấy [KemigoGames](https://www.appbrain.com/dev/KemigoGames/), một nhà làm game Android nhỏ. Vẫn cần tra ở Cục Sở hữu trí tuệ và WIPO (nhóm 9, 41, 42), tên miền và tên kênh.
 5. **Chưa có chữ ký số**, giống hai đối thủ trên.
 
 ## Thứ tự làm
 
 1. Thử 5 bài và "Làm giúp tôi" trên Excel thật; đạt 18/20.
-2. Chốt tên mới, tra cứu nhãn hiệu, rồi mới mở kênh.
+2. Tra nhãn hiệu, tên miền, tên kênh cho Kemigo, rồi mới mở kênh.
 3. Tăng lên 20–30 bài, chọn theo câu hỏi thật dưới video.
 4. Phím tắt, giải thích "vì sao làm bước này" (EDU-07), chữ ký số.
 5. Beta với một lớp học ở phường; hỏi mua gói 29.000đ và 49.000đ.

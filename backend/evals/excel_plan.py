@@ -1,7 +1,7 @@
 """Chấm khả năng lập đề xuất sửa Excel của AI qua Gateway đang chạy. Mốc đạt: 18/20.
 
 Tốn tiền AI thật và trừ vào hạn mức của mã truy cập được dùng.
-    MOCHI_URL=http://localhost:8000 MOCHI_TOKEN=<mã> python evals/excel_plan.py
+    KEMIGO_URL=http://localhost:8000 KEMIGO_TOKEN=<mã> python evals/excel_plan.py
 """
 
 import os
@@ -61,7 +61,7 @@ def grade(reply: dict, where: str | None, pattern: str) -> bool:
 
 def main() -> int:
     passed = 0
-    with httpx.Client(base_url=os.environ["MOCHI_URL"], headers={"Authorization": f"Bearer {os.environ['MOCHI_TOKEN']}"}, timeout=60) as client:
+    with httpx.Client(base_url=os.environ["KEMIGO_URL"], headers={"Authorization": f"Bearer {os.environ['KEMIGO_TOKEN']}"}, timeout=60) as client:
         before = client.get("/v1/usage").raise_for_status().json()["remaining_vnd"]
         for request, where, pattern in TASKS:
             response = client.post("/v1/excel-plan", json={"request": request, "sheet": SHEET})

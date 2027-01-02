@@ -8,9 +8,9 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from mochi_gateway.app import create_app, load_models, load_tokens
-from mochi_gateway.ledger import Ledger, QuotaExceeded
-from mochi_gateway.providers import Model
+from kemigo_gateway.app import create_app, load_models, load_tokens
+from kemigo_gateway.ledger import Ledger, QuotaExceeded
+from kemigo_gateway.providers import Model
 
 TOKEN = "t" * 24
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -145,7 +145,7 @@ def claude_stream(text, stop):
 def test_claude_streams_and_charges(tmp_path):
     events, _, sent = ask_claude(tmp_path, claude_stream("Chào bạn", "end_turn"))
     assert events == [{"type": "delta", "text": "Chào bạn"}, {"type": "done", "cost_vnd": 5.0, "remaining_vnd": 9995.0}]
-    assert "Mochi" in sent[0]["system"] and [m["role"] for m in sent[0]["messages"]] == ["user"]
+    assert "Kemigo" in sent[0]["system"] and [m["role"] for m in sent[0]["messages"]] == ["user"]
 
 
 def test_claude_refusal_and_http_errors(tmp_path):

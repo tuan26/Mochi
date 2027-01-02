@@ -18,13 +18,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
-      - run: dotnet test tests/Mochi.Core.Tests -c Release
-      - run: dotnet publish src/Mochi.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - run: dotnet test tests/Kemigo.Core.Tests -c Release
+      - run: dotnet publish src/Kemigo.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
       - name: Smoke test (runner has no Excel)
         shell: pwsh
-        run: scripts/smoke.ps1 -Exe publish/Mochi.exe -Out screenshots
+        run: scripts/smoke.ps1 -Exe publish/Kemigo.exe -Out screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: screenshots }
       - uses: actions/upload-artifact@v4
-        with: { name: Mochi-win-x64, path: publish/Mochi.exe }
+        with: { name: Kemigo-win-x64, path: publish/Kemigo.exe }

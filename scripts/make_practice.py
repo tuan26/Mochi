@@ -22,4 +22,4 @@ for i in range(40):
         sheet.cell(i + 2, column).number_format = "#,##0"
 for column, width in zip("ABCDEFG", (12, 13, 13, 18, 10, 11, 13)):
     sheet.column_dimensions[column].width = width
-book.save(Path(__file__).parent.parent / "src/Mochi.App/Assets/luyen-tap.xlsx")
+book.save(Path(__file__).parent.parent / "src/Kemigo.App/Assets/luyen-tap.xlsx")

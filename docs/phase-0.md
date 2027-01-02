@@ -28,15 +28,15 @@ Bấm **Mở file Excel luyện tập**, hoặc dùng một file **bản sao**. 
 1. Tính tổng, trung bình, số lớn nhất, số nhỏ nhất: gọi tên cột, rồi thử lại bằng cách bấm vào cột.
 2. Cột có ô trống ở giữa; cột đã có tổng; trang có nhiều cột số mà không nói rõ cột nào.
 3. Bảng dạng Table: chỉ ô đã xem trước được sửa, không lan ra cả cột.
-4. Hoàn tác ngay; hoàn tác sau khi tự sửa ô kết quả (Mochi phải từ chối).
-5. Sửa ô trong lúc đang xem trước, rồi bấm Đồng ý (Mochi phải từ chối).
-6. Trang đang khóa, ô gộp, ô định dạng Text (Mochi phải từ chối hoặc trả lại như cũ).
-7. Đang nhập dở một ô thì gửi yêu cầu (Mochi phải báo Excel đang bận).
+4. Hoàn tác ngay; hoàn tác sau khi tự sửa ô kết quả (Kemigo phải từ chối).
+5. Sửa ô trong lúc đang xem trước, rồi bấm Đồng ý (Kemigo phải từ chối).
+6. Trang đang khóa, ô gộp, ô định dạng Text (Kemigo phải từ chối hoặc trả lại như cũ).
+7. Đang nhập dở một ô thì gửi yêu cầu (Kemigo phải báo Excel đang bận).
 8. Mở bản sao lưu và so với file trước khi sửa. Đóng file gốc không lưu: file phải y nguyên.
 
 ## Cách chấm AI
 
-Khi có API key, chạy Gateway rồi chạy `python evals/excel_plan.py` trong thư mục `backend` (cần `MOCHI_URL`, `MOCHI_TOKEN`). Bộ chấm gửi 20 yêu cầu, in số đạt và chi phí trung bình. Chạy riêng từng model bằng cách chỉ đặt key của model đó.
+Khi có API key, chạy Gateway rồi chạy `python evals/excel_plan.py` trong thư mục `backend` (cần `KEMIGO_URL`, `KEMIGO_TOKEN`). Bộ chấm gửi 20 yêu cầu, in số đạt và chi phí trung bình. Chạy riêng từng model bằng cách chỉ đặt key của model đó.
 
 ## Lựa chọn tạm cho Phase 0
 

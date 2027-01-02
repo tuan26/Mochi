@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 function Wait-For([scriptblock]$Get, [string]$What) {
   $sw = [Diagnostics.Stopwatch]::StartNew()
   while ($sw.Elapsed.TotalSeconds -lt 20) {
-    if ($p.HasExited) { throw "Mochi exited with code $($p.ExitCode)" }
+    if ($p.HasExited) { throw "Kemigo exited with code $($p.ExitCode)" }
     $r = & $Get; if ($r) { return $r }
     Start-Sleep -Milliseconds 100
   }
@@ -29,6 +29,7 @@ try {
   "Chat ready after $($start.ElapsedMilliseconds) ms"
   $windows = $A::RootElement.FindAll('Children', (By $A::ProcessIdProperty $p.Id))
   if ($windows.Count -lt 2) { throw "Expected character and chat windows, got $($windows.Count)" }
+  if (-not ($windows | Where-Object { $_.Current.Name -eq 'Mướp' })) { throw "Expected the cat to be named Mướp, got: $($windows.Current.Name -join ', ')" }
   Start-Sleep 1; Shot '1-start'
 
   $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('lam sao tinh tong')
@@ -37,7 +38,7 @@ try {
   $null = Wait-For { $chat.FindFirst('Descendants', (By $A::AutomationIdProperty 'Instruction')) } 'lesson card'
   Start-Sleep 2; Shot '2-lesson'
   $p.Refresh()
-  if ($p.HasExited) { throw 'Mochi crashed during the lesson' }
+  if ($p.HasExited) { throw 'Kemigo crashed during the lesson' }
 
   # Làm giúp tôi khi chưa mở Excel: phải giải thích, không được treo hay thoát.
   $chat.FindFirst('Descendants', (By $A::AutomationIdProperty 'HelpMode')).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()

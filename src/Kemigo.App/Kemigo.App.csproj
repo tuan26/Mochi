@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Chỉ dùng cho biểu tượng ở khay hệ thống. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>Kemigo</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF cần khai báo DPI trong manifest; cảnh báo này chỉ dành cho ứng dụng WinForms. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Assets/luyen-tap.xlsx" LogicalName="luyen-tap.xlsx" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Kemigo.Core/Kemigo.Core.csproj" /></ItemGroup>
+</Project>
